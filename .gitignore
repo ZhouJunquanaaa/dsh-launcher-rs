@@ -1,0 +1,13 @@
+/target/
+/src-tauri/target/
+/src-tauri/gen/
+/installer/Output/
+/data/
+/instances/
+/versions/
+/logs/
+/.trash/
+/settings.json
+/data-dir.txt
+*.old
+*.log

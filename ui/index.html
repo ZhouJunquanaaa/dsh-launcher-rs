@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>dsh-launcher-rs</title>
+  <link rel="icon" href="./favicon.ico" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- 顶部一体化导航栏 -->
+    <header class="card topbar">
+      <div class="brand">
+        <div class="brand-icon-wrap">
+          <img src="./brand.png" alt="logo" class="brand-icon" />
+        </div>
+        <div class="brand-meta">
+          <div class="brand-title-row">
+            <span class="brand-name">dsh-launcher-rs</span>
+            <span id="txtAppVersion" class="pill pill-accent">v1.0.0</span>
+            <span class="pill pill-rust" title="纯 Rust + Tauri 2 原生重构，独立数据目录">Rust</span>
+          </div>
+          <div class="brand-sub">多版本 · 独立插件 · 官方特性同步 · 原生单进程</div>
+        </div>
+      </div>
+
+      <nav class="nav-track" role="tablist" aria-label="主导航">
+        <div id="navSlider" class="nav-slider"></div>
+        <button id="navInstances" class="nav-tab active" data-page="instances" role="tab">实例管理 (0)</button>
+        <button id="navVersions" class="nav-tab" data-page="versions" role="tab">版本管理 (0)</button>
+        <button id="navSettings" class="nav-tab" data-page="settings" role="tab">环境设置</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button id="btnAppUpdate" class="btn btn-secondary">↑ 检查 APP 更新</button>
+        <button id="btnTheme" class="btn btn-ghost">☾ 深色</button>
+      </div>
+    </header>
+
+    <!-- 中间主工作区 -->
+    <main class="workspace">
+      <!-- ==================== 页面 1：实例管理 ==================== -->
+      <section id="pageInstances" class="page card active">
+        <div class="toolbar">
+          <div class="toolbar-group">
+            <button id="btnStart" class="btn btn-primary btn-start">▶ 启动</button>
+            <button id="btnStop" class="btn btn-secondary">■ 停止</button>
+            <button id="btnOpen" class="btn btn-secondary">↗ 打开网页</button>
+          </div>
+          <div class="toolbar-group">
+            <button id="btnAdd" class="btn btn-secondary">＋ 新增实例</button>
+            <button id="btnAddSource" class="btn btn-secondary">添加源码</button>
+            <button id="btnMigratePlugins" class="btn btn-secondary">⇄ 迁移插件</button>
+            <button id="btnEditPort" class="btn btn-secondary">改端口</button>
+            <button id="btnImport" class="btn btn-secondary">导入本机</button>
+            <button id="btnRemove" class="btn btn-secondary btn-danger-ghost">删除</button>
+          </div>
+        </div>
+
+        <div class="subtle-bar quick-env-bar">
+          <div class="quick-env-left">
+            <span class="muted">默认 Node：</span>
+            <select id="cmbNode" class="select select-sm node-select"></select>
+            <button id="btnScanNode" class="btn btn-ghost btn-sm">⟳ 扫描</button>
+            <button id="btnGoSettings" class="btn btn-link btn-sm">环境设置 →</button>
+          </div>
+          <div class="quick-env-right">
+            <span id="txtQuickRegistry" class="muted">下载源：-</span>
+            <span class="dot-sep">·</span>
+            <span id="lblLatest" class="muted">dsh 最新：检查中...</span>
+            <button id="btnGoVersions" class="btn btn-link btn-sm">版本管理 →</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table" id="tblInstances">
+            <thead>
+              <tr>
+                <th style="width:14%">名称</th>
+                <th style="width:15%">dsh 版本</th>
+                <th style="width:14%">配置模式</th>
+                <th style="width:13%">Node 版本</th>
+                <th style="width:7%">端口</th>
+                <th style="width:11%">状态</th>
+                <th style="width:26%">DSH_HOME</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyInstances"></tbody>
+          </table>
+          <div id="emptyInstances" class="empty-state hidden">
+            <div class="empty-icon">◈</div>
+            <div class="empty-title">还没有任何实例</div>
+            <div class="empty-desc">先前往「版本管理」安装 dsh 版本，或点击上方「导入本机」「添加源码」快速创建。</div>
+          </div>
+        </div>
+
+        <div class="page-hint">
+          提示：双击实例可快速启动或打开网页；右键实例可修改端口、单独指定 Node、迁移插件（含官方内置特性）或从桌面端同步模型配置。
+        </div>
+      </section>
+
+      <!-- ==================== 页面 2：版本管理 ==================== -->
+      <section id="pageVersions" class="page split-grid versions-grid">
+        <div class="card panel-card">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <h2 class="section-title">已安装版本</h2>
+              <span id="txtVersionCount" class="muted">（0 个）</span>
+            </div>
+            <div class="toolbar-group">
+              <button id="btnCreateFromVersion" class="btn btn-secondary">＋ 用此版本建实例</button>
+              <button id="btnRemoveVersion" class="btn btn-secondary btn-danger-ghost">删除版本</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width:36%">版本号</th>
+                  <th style="width:18%">完整性</th>
+                  <th style="width:24%">关联实例</th>
+                  <th style="width:22%">存放位置</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyVersions"></tbody>
+            </table>
+            <div id="emptyVersions" class="empty-state hidden">
+              <div class="empty-icon">↓</div>
+              <div class="empty-title">尚未安装 dsh 版本</div>
+              <div class="empty-desc">在右侧选择目标版本号并点击「下载并安装」即可独立安装到 versions\ 目录。</div>
+            </div>
+          </div>
+
+          <div class="page-hint" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+            <span id="txtVersionsDirFoot" class="truncate">所有通过启动器安装的版本均保存在程序目录中，节省 C 盘空间且不影响全局 npm。</span>
+            <button id="btnOpenVersionsQuick" class="btn btn-link btn-xs">打开版本目录</button>
+          </div>
+        </div>
+
+        <div class="card panel-card install-card">
+          <div class="panel-header">
+            <h2 class="section-title">安装新版本</h2>
+            <button id="btnCheckUpdate" class="btn btn-secondary btn-sm">⟳ 检查 dsh 更新</button>
+          </div>
+
+          <div class="dist-tags-grid">
+            <div class="subtle-card tag-card">
+              <div class="tag-label tag-accent">latest</div>
+              <div id="txtTagLatest" class="tag-val">-</div>
+            </div>
+            <div class="subtle-card tag-card">
+              <div class="tag-label tag-success">next</div>
+              <div id="txtTagNext" class="tag-val">-</div>
+            </div>
+            <div class="subtle-card tag-card">
+              <div class="tag-label tag-warning">alpha</div>
+              <div id="txtTagAlpha" class="tag-val">-</div>
+            </div>
+          </div>
+
+          <div class="form-block">
+            <label class="field-label" for="cmbAvailable">选择要安装的版本</label>
+            <select id="cmbAvailable" class="select"></select>
+            <div class="inline-meta">
+              <span id="txtVersionRegistry" class="muted">当前下载源：-</span>
+              <button id="btnGoRegistry" class="btn btn-link btn-sm">切换源 →</button>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button id="btnInstall" class="btn btn-primary">↓ 下载并安装</button>
+          </div>
+
+          <div class="subtle-card status-box">
+            <div class="status-box-label">安装 / 清理状态</div>
+            <div id="txtInstallState" class="status-box-text">就绪</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 页面 3：环境设置 ==================== -->
+      <section id="pageSettings" class="page split-grid settings-grid">
+        <div class="card panel-card">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <h2 class="section-title">Node.js 运行环境</h2>
+              <span id="txtNodeCount" class="muted">（0 个）</span>
+            </div>
+            <div class="toolbar-group">
+              <button id="btnSetDefaultNode" class="btn btn-primary btn-sm">★ 设为全局默认</button>
+              <button id="btnScanNodeSettings" class="btn btn-secondary btn-sm">⟳ 重新扫描</button>
+              <button id="btnBrowseNode" class="btn btn-secondary btn-sm">浏览…</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width:15%">版本</th>
+                  <th style="width:20%">来源</th>
+                  <th style="width:17%">状态</th>
+                  <th style="width:48%">路径</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyNodes"></tbody>
+            </table>
+          </div>
+
+          <div id="txtNodeHint" class="page-hint truncate">-</div>
+        </div>
+
+        <div class="settings-right-col">
+          <div class="card panel-card compact-card">
+            <h2 class="section-title" style="margin-bottom:12px">npm 下载源</h2>
+            <div class="registry-row">
+              <select id="cmbRegistry" class="select"></select>
+              <button id="btnTestRegistry" class="btn btn-secondary btn-sm">测速</button>
+              <button id="btnTestAllRegistry" class="btn btn-ghost btn-sm">全部测速</button>
+            </div>
+            <div id="customRegistryRow" class="registry-row hidden" style="margin-top:8px">
+              <input id="inpCustomRegistry" class="input" placeholder="输入自定义镜像源地址，例如 https://registry.example.com/" />
+              <button id="btnSaveRegistry" class="btn btn-primary btn-sm">保存</button>
+            </div>
+            <div id="txtRegistryHint" class="registry-hint muted">当前：-</div>
+            <div id="registrySpeedList" class="speed-pills hidden"></div>
+          </div>
+
+          <div class="card panel-card flex-fill-card">
+            <h2 class="section-title" style="margin-bottom:12px">启动器与目录</h2>
+            <div class="info-block">
+              <div class="info-label">程序目录</div>
+              <div id="txtInstallRootPath" class="info-path">-</div>
+            </div>
+            <div class="info-block">
+              <div class="info-label">数据目录（实例、配置、日志，默认随程序目录）</div>
+              <div id="txtDataRootPath" class="info-path">-</div>
+            </div>
+            <div class="info-block">
+              <div class="info-label" style="display:flex;align-items:center;gap:6px">
+                <span>dsh 版本存放目录</span>
+                <span id="badgeVersionsInApp" class="pill pill-success hidden">程序目录内 · 省 C 盘</span>
+              </div>
+              <div id="txtVersionsRootPath" class="info-path">-</div>
+            </div>
+            <div class="toolbar-group" style="margin-top:10px">
+              <button id="btnUseAppVersionsDir" class="btn btn-secondary btn-sm">版本放到程序目录</button>
+              <button id="btnPickVersionsDir" class="btn btn-secondary btn-sm">更改版本目录…</button>
+              <button id="btnOpenVersionsRoot" class="btn btn-secondary btn-sm">打开版本目录</button>
+              <button id="btnOpenDataRoot" class="btn btn-secondary btn-sm">打开数据目录</button>
+              <button id="btnThemeSettings" class="btn btn-ghost btn-sm">切换主题</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 可拖拽日志分隔条 -->
+    <div id="logResizer" class="log-resizer" title="上下拖动调整日志高度">
+      <div class="resizer-pill"></div>
+    </div>
+
+    <!-- 底部日志抽屉 -->
+    <section id="logDrawer" class="log-drawer">
+      <div class="log-header">
+        <div class="log-title-wrap">
+          <span class="log-title">运行日志</span>
+          <span id="txtLogPath" class="log-path muted"></span>
+        </div>
+        <div class="log-actions">
+          <button id="btnClearLog" class="btn btn-ghost btn-xs">清空</button>
+          <button id="btnOpenLogFile" class="btn btn-ghost btn-xs">打开日志</button>
+          <button id="btnToggleLog" class="btn btn-ghost btn-xs">收起</button>
+        </div>
+      </div>
+      <div id="logBody" class="card log-card">
+        <pre id="txtLog" class="log-content"></pre>
+      </div>
+    </section>
+  </div>
+
+  <!-- 自定义现代右键菜单 -->
+  <div id="contextMenu" class="ctx-menu hidden" role="menu"></div>
+
+  <!-- 模态弹窗层 -->
+  <div id="modalOverlay" class="modal-overlay hidden">
+    <div id="modalCard" class="modal-card" role="dialog" aria-modal="true">
+      <div id="modalHeader" class="modal-header">
+        <div class="modal-title-row">
+          <div id="modalGlyph" class="modal-glyph tone-accent">i</div>
+          <div class="modal-titles">
+            <div id="modalTitle" class="modal-title"></div>
+            <div id="modalSubtitle" class="modal-subtitle"></div>
+          </div>
+        </div>
+        <button id="modalCloseBtn" class="modal-close" aria-label="关闭">✕</button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+      <div id="modalFooter" class="modal-footer"></div>
+    </div>
+  </div>
+
+  <!-- Toast 通知容器 -->
+  <div id="toastStack" class="toast-stack"></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
